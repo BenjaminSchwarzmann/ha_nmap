@@ -1,6 +1,6 @@
 name: "ha_nmap"
 description: "LAN port scanner for Home Assistant using Nmap"
-version: "0.1.0"
+version: "v2026.12.04"
 slug: "ha_nmap"
 url: "https://github.com/BenjaminSchwarzmann/ha_nmap"
 image: "ghcr.io/benjaminschwarzmann/ha_nmap"
