@@ -32,7 +32,7 @@ jobs:
       - name: Build and push multi-arch image
         uses: docker/build-push-action@v6
         with:
-          context: .
+          context: ./ha_nmap
           file: ./ha_nmap/Dockerfile
           platforms: linux/amd64,linux/arm64
           push: true
