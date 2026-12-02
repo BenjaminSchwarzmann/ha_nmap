@@ -1,0 +1,24 @@
+configuration:
+  home_assistant_url:
+    name: Home Assistant URL
+    description: URL deiner Home-Assistant-Instanz.
+  long_lived_token:
+    name: Long-Lived Access Token
+    description: Token lokal hier eintragen, niemals veröffentlichen.
+  auto_detect:
+    name: Netzwerke automatisch erkennen
+  manual_targets:
+    name: Zusätzliche Netzwerke
+    description: Private IPv4-CIDRs, z. B. 192.168.4.0/24.
+  scan_time:
+    name: Tägliche Scanzeit
+  scan_on_start:
+    name: Beim Start scannen
+  top_ports:
+    name: Top TCP Ports
+  ports:
+    name: Benutzerdefinierte Ports
+  timing:
+    name: Nmap Timing
+  create_host_sensors:
+    name: Sensoren pro Host erstellen
