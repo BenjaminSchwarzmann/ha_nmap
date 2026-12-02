@@ -1,0 +1,50 @@
+name: "ha_nmap"
+description: "LAN port scanner for Home Assistant using Nmap"
+version: "0.1.0"
+slug: "ha_nmap"
+url: "https://github.com/BenjaminSchwarzmann/ha_nmap"
+image: "ghcr.io/benjaminschwarzmann/ha_nmap"
+arch:
+  - amd64
+  - aarch64
+startup: services
+boot: auto
+init: false
+host_network: true
+options:
+  home_assistant_url: "http://192.168.4.50:8123"
+  long_lived_token: ""
+  auto_detect: true
+  manual_targets:
+    - "192.168.1.0/24"
+    - "192.168.2.0/24"
+    - "192.168.3.0/24"
+    - "192.168.4.0/24"
+    - "192.168.5.0/24"
+    - "192.168.6.0/24"
+    - "192.168.7.0/24"
+    - "192.168.8.0/24"
+    - "192.168.9.0/24"
+    - "192.168.10.0/24"
+  scan_time: "03:15"
+  scan_on_start: true
+  top_ports: 100
+  ports: ""
+  timing: 3
+  create_host_sensors: true
+  aggregate_entity: "sensor.netzwerk_ports"
+  host_entity_prefix: "sensor.nmap"
+schema:
+  home_assistant_url: url
+  long_lived_token: password
+  auto_detect: bool
+  manual_targets:
+    - str
+  scan_time: str
+  scan_on_start: bool
+  top_ports: int(1,1000)
+  ports: str
+  timing: int(0,5)
+  create_host_sensors: bool
+  aggregate_entity: str
+  host_entity_prefix: str
