@@ -42,7 +42,7 @@ def autodetected_networks():
             capture_output=True, text=True, check=True, timeout=10,
         )
         for line in result.stdout.splitlines():
-            match = re.search(r"\\binet\\s+(\\d+\\.\\d+\\.\\d+\\.\\d+/\\d+)", line)
+            match = re.search(r"\binet\s+(\d+\.\d+\.\d+\.\d+/\d+)", line)
             if not match:
                 continue
             try:
@@ -93,7 +93,7 @@ def ha_request(cfg, entity_id, state, attributes):
 def scan(cfg, targets):
     ports = str(cfg.get("ports", "")).strip()
     if ports:
-        if not re.fullmatch(r"[0-9,\\-]+", ports):
+        if not re.fullmatch(r"[0-9,\-]+", ports):
             raise ValueError("ports must contain only comma-separated TCP port numbers/ranges.")
         port_args = ["-p", ports]
     else:
@@ -183,7 +183,7 @@ def publish(cfg, targets, hosts):
 
 
 def next_scan_seconds(scan_time):
-    match = re.fullmatch(r"([01]\\d|2[0-3]):([0-5]\\d)", str(scan_time))
+    match = re.fullmatch(r"([01]\d|2[0-3]):([0-5]\d)", str(scan_time))
     if not match:
         raise ValueError("scan_time must be HH:MM (24-hour clock).")
     now = datetime.now().astimezone()
