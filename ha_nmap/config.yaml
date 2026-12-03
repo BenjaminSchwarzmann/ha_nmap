@@ -1,6 +1,6 @@
-name: "ha_nmap"
-description: "LAN port scanner for Home Assistant using Nmap"
-version: "v2026.12.04"
+name: "HomeRadar"
+description: "Home network discovery and TCP port scanning with Nmap for Home Assistant."
+version: "v2026.12.05"
 slug: "ha_nmap"
 url: "https://github.com/BenjaminSchwarzmann/ha_nmap"
 image: "ghcr.io/benjaminschwarzmann/ha_nmap"
@@ -32,6 +32,7 @@ options:
   ports: ""
   timing: 3
   create_host_sensors: true
+  delete_sensors: false
   aggregate_entity: "sensor.netzwerk_ports"
   host_entity_prefix: "sensor.nmap"
 schema:
@@ -46,5 +47,6 @@ schema:
   ports: str
   timing: int(0,5)
   create_host_sensors: bool
+  delete_sensors: bool
   aggregate_entity: str
   host_entity_prefix: str
