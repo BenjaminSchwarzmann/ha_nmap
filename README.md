@@ -1,6 +1,6 @@
-# ha_nmap
+# HomeRadar
 
-Home Assistant OS app that scans explicitly configured private IPv4 networks with Nmap and publishes an aggregate sensor and optional per-host sensors through the Home Assistant REST API.
+HomeRadar discovers devices on your home network and scans TCP ports with Nmap. It publishes an aggregate sensor and optional per-host sensors to Home Assistant.
 
 ## Features
 
@@ -8,6 +8,8 @@ Home Assistant OS app that scans explicitly configured private IPv4 networks wit
 - Automatic discovery of directly connected IPv4 LAN subnets
 - Additional manually configured private IPv4 CIDRs
 - Daily scan (default: 03:15) and optional scan on app start
+- Nmap-powered network and TCP port discovery
+- One-shot cleanup option to delete the sensor states created by HomeRadar
 - Aggregate entity `sensor.netzwerk_ports`
 - Optional per-host entities
 - TCP connect scans; no privileged mode or raw-socket capability required
@@ -18,7 +20,7 @@ Home Assistant OS app that scans explicitly configured private IPv4 networks wit
 1. Open **Settings → Apps → App store → ⋮ → Repositories** in Home Assistant.
 2. Add this repository URL:
    `https://github.com/BenjaminSchwarzmann/ha_nmap`
-3. Find **ha_nmap**, install it, and open its configuration.
+3. Find **HomeRadar**, install it, and open its configuration.
 4. Create a Home Assistant long-lived access token in your Home Assistant profile and paste it into the app option `long_lived_token`.
 5. Set `home_assistant_url` to your Home Assistant URL (for this network, `http://192.168.4.50:8123`).
 6. Review `manual_targets`. The app automatically detects directly connected networks; manually add routed networks such as `192.168.1.0/24` through `192.168.10.0/24` as needed.
@@ -39,7 +41,7 @@ Scanning many /24 networks can take a long time. Start with one known reachable 
 
 The aggregate sensor attributes include the discovered hosts, open TCP ports, scan time, scanned networks, and total open-port count. Port names are Nmap's service-database labels, not proof of the actual service running on a port.
 
-These entities are published using the Home Assistant REST API; they are not Device Registry entries.
+These entities are published using the Home Assistant REST API; they are not Device Registry entries. To remove the aggregate sensor and all per-host sensor states created by HomeRadar, enable `delete_sensors` in the app configuration and start the app once. Cleanup mode skips scanning and exits when finished. Then disable `delete_sensors` again and start HomeRadar normally. Only the configured aggregate entity and entities beginning with the configured host-sensor prefix plus an underscore are removed.
 
 ## Configuration
 
