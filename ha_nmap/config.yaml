@@ -1,5 +1,5 @@
 name: "HomeRadar"
-description: "Home network discovery and TCP port scanning with Nmap for Home Assistant."
+description: "Netzwerkerkennung und TCP-Portscan mit Nmap für Home Assistant."
 version: "v2026.12.05"
 slug: "ha_nmap"
 url: "https://github.com/BenjaminSchwarzmann/ha_nmap"
