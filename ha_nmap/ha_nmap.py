@@ -9,6 +9,7 @@ import subprocess
 import time
 import urllib.error
 import urllib.request
+from urllib.parse import quote
 import xml.etree.ElementTree as ET
 from datetime import datetime
 from pathlib import Path
@@ -88,6 +89,52 @@ def ha_request(cfg, entity_id, state, attributes):
     except urllib.error.HTTPError as exc:
         detail = exc.read().decode(errors="replace")
         raise RuntimeError(f"Home Assistant API returned HTTP {exc.code}: {detail}") from exc
+
+
+def delete_managed_sensors(cfg):
+    """Delete only the state entities created by this app."""
+    base = cfg["home_assistant_url"].rstrip("/")
+    token = cfg.get("long_lived_token", "")
+    if not token:
+        raise RuntimeError("Set long_lived_token in the app configuration.")
+
+    headers = {"Authorization": "Bearer " + token}
+    request = urllib.request.Request(base + "/api/states", headers=headers, method="GET")
+    try:
+        with urllib.request.urlopen(request, timeout=30) as response:
+            states = json.loads(response.read().decode())
+    except urllib.error.HTTPError as exc:
+        detail = exc.read().decode(errors="replace")
+        raise RuntimeError(f"Home Assistant API returned HTTP {exc.code}: {detail}") from exc
+
+    aggregate = cfg.get("aggregate_entity", "sensor.netzwerk_ports")
+    prefix = cfg.get("host_entity_prefix", "sensor.nmap").strip(".")
+    managed = sorted(
+        item["entity_id"]
+        for item in states
+        if item.get("entity_id") == aggregate
+        or item.get("entity_id", "").startswith(prefix + "_")
+    )
+
+    deleted = 0
+    for entity_id in managed:
+        url = base + "/api/states/" + quote(entity_id, safe="")
+        request = urllib.request.Request(url, headers=headers, method="DELETE")
+        try:
+            with urllib.request.urlopen(request, timeout=20) as response:
+                response.read()
+            deleted += 1
+            LOG.info("Deleted sensor state %s", entity_id)
+        except urllib.error.HTTPError as exc:
+            if exc.code == 404:
+                LOG.info("Sensor state already absent: %s", entity_id)
+                continue
+            detail = exc.read().decode(errors="replace")
+            raise RuntimeError(
+                f"Could not delete {entity_id}: HTTP {exc.code}: {detail}"
+            ) from exc
+
+    LOG.info("Cleanup finished: deleted %d of %d managed sensor states.", deleted, len(managed))
 
 
 def scan(cfg, targets):
@@ -203,6 +250,12 @@ def run_scan(cfg):
 
 def main():
     cfg = options()
+    if cfg.get("delete_sensors", False):
+        LOG.warning("Sensor cleanup mode enabled; scanning is skipped.")
+        delete_managed_sensors(cfg)
+        LOG.info("Cleanup complete. Disable delete_sensors in the app configuration and start HomeRadar again.")
+        return
+
     if cfg.get("scan_on_start", True):
         try:
             run_scan(cfg)
