@@ -16,6 +16,20 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Read add-on version
+        id: version
+        shell: bash
+        run: |
+          VERSION="$(awk -F '"' '/^version:/ {print $2; exit}' ha_nmap/config.yaml)"
+          if [[ -z "$VERSION" ]]; then
+            echo "Could not read version from ha_nmap/config.yaml" >&2
+            exit 1
+          fi
+          if [[ ! "$VERSION" =~ ^v[0-9] ]]; then
+            echo "Version must start with v followed by a number (e.g. v2026.12.06); got: $VERSION" >&2
+            exit 1
+          fi
+          echo "value=$VERSION" >> "$GITHUB_OUTPUT"
       - name: Set up QEMU
         uses: docker/setup-qemu-action@v3
       - name: Set up Buildx
@@ -39,4 +53,5 @@ jobs:
           tags: |
             ${{ steps.image.outputs.name }}:latest
             ${{ steps.image.outputs.name }}:${{ github.sha }}
+            ${{ steps.image.outputs.name }}:${{ steps.version.outputs.value }}
             ${{ steps.image.outputs.name }}:${{ github.ref_name }}
